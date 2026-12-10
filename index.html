@@ -10,8 +10,8 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #050912;
-      color: #eaf4ff;
+      background: #040811;
+      color: #eef7ff;
       font-family: "Montserrat", system-ui, -apple-system, sans-serif;
       min-height: 100vh;
       min-height: 100dvh;
@@ -34,14 +34,16 @@
       aspect-ratio: 9 / 14.5;
       border-radius: 18px;
       overflow: hidden;
-      background: #08101e;
-      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.8);
-      border: 1px solid rgba(175, 220, 255, 0.2);
+      background: #071122;
+      box-shadow: 0 22px 58px rgba(0, 0, 0, 0.85);
+      border: 1px solid rgba(165, 224, 255, 0.24);
+      touch-action: manipulation;
     }
     canvas {
       display: block;
       width: 100%;
       height: 100%;
+      cursor: pointer;
     }
     .stage-overlay-bottom {
       position: absolute;
@@ -68,9 +70,9 @@
     }
     .pill-mini {
       pointer-events: auto;
-      background: rgba(16, 27, 46, 0.82);
-      border: 1px solid rgba(205, 232, 255, 0.3);
-      color: #eaf4ff;
+      background: rgba(12, 24, 44, 0.84);
+      border: 1px solid rgba(185, 228, 255, 0.34);
+      color: #eef7ff;
       border-radius: 999px;
       padding: 5px 11px;
       font-size: 11.5px;
@@ -81,7 +83,7 @@
     }
     .phase-label {
       font-size: 11.5px;
-      color: #d6ebff;
+      color: #d8eeff;
       white-space: nowrap;
       text-shadow: 0 1px 4px rgba(0,0,0,0.85);
     }
@@ -95,11 +97,12 @@
     .track-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #9ed8ff, #eef8ff);
+      background: linear-gradient(90deg, #ffcf56, #fff2a6, #7be0ff);
       border-radius: 999px;
       transition: width 0.08s linear;
     }
     .action-pills {
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
@@ -111,9 +114,9 @@
     }
     .action-pills button,
     .action-pills label {
-      background: rgba(15, 25, 44, 0.85);
-      border: 1px solid rgba(205, 232, 255, 0.36);
-      color: #f4faff;
+      background: rgba(12, 23, 42, 0.86);
+      border: 1px solid rgba(185, 228, 255, 0.38);
+      color: #f6fbff;
       border-radius: 999px;
       padding: 6px 11px;
       font-size: 11.5px;
@@ -124,13 +127,57 @@
     }
     .action-pills button:hover,
     .action-pills label:hover {
-      background: rgba(45, 80, 132, 0.92);
+      background: rgba(34, 74, 128, 0.94);
     }
     .action-pills input[type="file"] {
       display: none;
     }
+    .frame-picker-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+    .frame-menu {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 196px;
+      max-height: 230px;
+      overflow-y: auto;
+      background: rgba(10, 20, 38, 0.96);
+      border: 1px solid rgba(185, 228, 255, 0.42);
+      border-radius: 12px;
+      padding: 5px;
+      flex-direction: column;
+      gap: 3px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(10px);
+      z-index: 20;
+    }
+    .frame-menu.open {
+      display: flex;
+    }
+    .frame-option {
+      width: 100%;
+      text-align: left !important;
+      border-radius: 8px !important;
+      padding: 6px 9px !important;
+      font-size: 11.5px !important;
+      background: transparent !important;
+      border: 1px solid transparent !important;
+    }
+    .frame-option:hover {
+      background: rgba(52, 108, 178, 0.45) !important;
+      border-color: rgba(185, 228, 255, 0.3) !important;
+    }
+    .frame-option.active {
+      background: rgba(255, 207, 86, 0.22) !important;
+      border-color: rgba(255, 207, 86, 0.7) !important;
+      color: #ffe89c !important;
+    }
     .trim-tip {
-      background: rgba(9, 18, 33, 0.82);
+      background: rgba(8, 17, 32, 0.84);
       border: 1px solid rgba(175, 220, 255, 0.24);
       color: #dceeff;
       border-radius: 10px;
@@ -141,14 +188,14 @@
       backdrop-filter: blur(6px);
     }
     .bottom-creator {
-      background: #0c1525;
-      border: 1px solid rgba(175, 220, 255, 0.18);
+      background: #0b1526;
+      border: 1px solid rgba(175, 220, 255, 0.2);
       border-radius: 16px;
       padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 9px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
     }
     .creator-header {
       display: flex;
@@ -156,10 +203,10 @@
       align-items: center;
       font-size: 14px;
       font-weight: 700;
-      color: #eaf4ff;
+      color: #eef7ff;
     }
     .creator-header span {
-      color: #7cc4ff;
+      color: #ffcf56;
     }
     .input-row {
       display: flex;
@@ -167,8 +214,8 @@
     }
     .input-row input {
       flex: 1;
-      background: #132037;
-      border: 1px solid rgba(175, 220, 255, 0.26);
+      background: #122038;
+      border: 1px solid rgba(175, 220, 255, 0.28);
       border-radius: 12px;
       padding: 10px 12px;
       color: #fff;
@@ -177,10 +224,10 @@
       outline: none;
     }
     .input-row input:focus {
-      border-color: #8ccaff;
+      border-color: #ffcf56;
     }
     .input-row button {
-      background: #eaf4ff;
+      background: linear-gradient(135deg, #fff3b8, #ffcf56);
       color: #0b1628;
       border: none;
       border-radius: 12px;
@@ -192,7 +239,7 @@
       white-space: nowrap;
     }
     .input-row button:hover {
-      background: #ffffff;
+      filter: brightness(1.05);
     }
   </style>
 </head>
@@ -211,19 +258,24 @@
 
         <div class="action-pills hidden" id="actionPills">
           <button id="toggleFxBtn2">Tắt hiệu ứng</button>
+          <button id="toggleIconBtn">Icon: Bật</button>
           <button id="replayBtn">↻ Xem lại</button>
           <button id="recordBtn">⬇ Tải video</button>
           <label>
-            Thêm ảnh rơi
+            Thêm ảnh rơi (tối đa 8)
             <input type="file" id="photoInput" accept="image/*" multiple />
           </label>
-          <button id="frameModeBtn">Khung: Tự động</button>
+          <button id="toggleBorderBtn">Khung: Bật</button>
+          <div class="frame-picker-wrap" id="framePickerWrap">
+            <button id="frameModeBtn">Khung: Tự động ▾</button>
+            <div class="frame-menu" id="frameMenu"></div>
+          </div>
           <button id="editWishBtn">Sửa chữ rơi</button>
           <button id="clearPhotoBtn" style="display:none;">Bỏ ảnh</button>
         </div>
 
         <div class="trim-tip" id="trimTip">
-          Gợi ý căn cắt: 0–4.8s dựng cây · 4.8–7.2s tên · từ 7.2s rơi chữ & ảnh
+          Giới hạn 8 ảnh rơi · 0–4.8s cây · 4.8–7.2s tên · từ 7.2s rơi chữ, icon & ảnh
         </div>
       </div>
     </div>
@@ -231,7 +283,7 @@
     <div class="bottom-creator">
       <div class="creator-header">
         <div>Cây thông <span>Noel</span></div>
-        <div style="font-size:12px; color:#9ec6ec; font-weight:600;" id="photoCountHint">Chưa thêm ảnh</div>
+        <div style="font-size:12px; color:#9fd0ff; font-weight:600;" id="photoCountHint">Giới hạn 8 ảnh · Chưa thêm ảnh</div>
       </div>
       <div class="input-row">
         <input type="text" id="nameInput" value="Anh Thư" maxlength="22" placeholder="Nhập tên trên cây..." />
@@ -245,6 +297,8 @@
     const ctx = canvas.getContext("2d");
     const W = 540, H = 870;
 
+    const MAX_FALLING_PHOTOS = 8;
+
     const T_SNOW_END = 1.6;
     const T_TREE_END = 4.8;
     const T_NAME_END = 7.2;
@@ -253,36 +307,55 @@
     const PHOTO_H = 138;
     const PHOTO_GROUND_Y = H * 0.725;
     const PHOTO_AVG_SPEED = 42;
-    const PHOTO_STAGGER_Y = 205;
+    const PHOTO_STAGGER_Y = 128;
 
-    // Góc nghiêng camera 3D nhẹ (radian)
-    const CAM_TILT = 0.25;
+    const CAM_TILT = 0;
     const COS_TILT = Math.cos(CAM_TILT);
     const SIN_TILT = Math.sin(CAM_TILT);
 
     const FRAME_MODES = [
-      { id: "auto", label: "Khung: Tự động" },
-      { id: "deckle", label: "Khung: Giấy xé" },
-      { id: "music", label: "Khung: Xanh nhạc" },
-      { id: "newspaper", label: "Khung: Báo cũ" },
+      { id: "auto", label: "Tự động" },
+      { id: "xmas_red_gold", label: "Noel Đỏ Vàng" },
+      { id: "xmas_pine", label: "Noel Thông Xanh" },
+      { id: "xmas_candy", label: "Noel Kẹo Gậy" },
+      { id: "xmas_frost", label: "Noel Băng Tuyết" },
+      { id: "y2k_chrome", label: "Y2K Chrome" },
+      { id: "y2k_pink", label: "Y2K Cyber Pink" },
+      { id: "y2k_star", label: "Y2K Starburst" },
+      { id: "y2k_holo", label: "Y2K Hologram" },
+      { id: "y2k_film", label: "Y2K Retro Film" },
+      { id: "deckle", label: "Giấy xé" },
+      { id: "jagged_paper", label: "Rách gồ ghề" },
+      { id: "vintage_tear", label: "Rách cổ" },
+      { id: "scorched_tear", label: "Cháy cạnh" },
+      { id: "newspaper", label: "Báo rách" },
+      { id: "tape_card", label: "Băng dính" },
+      { id: "polaroid_snow", label: "Polaroid tuyết" },
+      { id: "gold_foil", label: "Kim loại vàng" },
+      { id: "music", label: "Xanh nhạc" },
     ];
     let frameModeIdx = 0;
+    let photoBorderEnabled = true;
+    let iconDropEnabled = true;
+
+    const ICON_POOL = ["🎄", "⭐", "🎁", "❄️", "🔔", "✨", "🧦", "🕯️", "☃️", "🎶"];
 
     let targetName = "Anh Thư";
     let customWishPool = ["Merry Christmas", "Giáng sinh an lành"];
     let t = 0;
+    let treeSpinAngle = 0;
     let lastTime = performance.now();
     let fxEnabled = true;
 
     const uploadedImages = [];
     const fallingWishes = [];
     const fallingPhotos = [];
+    const fallingIcons = [];
 
     function rgba(rgb, a) {
       return `rgba(${rgb}, ${Math.max(0, Math.min(1, a))})`;
     }
 
-    // Chiếu tọa độ 3D (x3d, y3d, z3d) về mặt phẳng 2D có chiều sâu
     function project3D(x3d, y3d, z3d, cx = W * 0.5, cy = 0, fov = 560) {
       const yRot = y3d * COS_TILT - z3d * SIN_TILT;
       const zRot = y3d * SIN_TILT + z3d * COS_TILT;
@@ -326,6 +399,7 @@
     const TREE_TOP_Y = H * 0.245;
     const TREE_BOT_Y = H * 0.745;
     const TREE_MAX_R = 166;
+    const TREE_CENTER_Y = (TREE_TOP_Y + TREE_BOT_Y) * 0.5;
 
     function getTreeHalfWidthAtY(y) {
       if (y < TREE_TOP_Y - 26 || y > TREE_BOT_Y + 12) return 0;
@@ -335,7 +409,7 @@
 
     function pickSafePhotoX(y) {
       const halfTree = getTreeHalfWidthAtY(y);
-      const margin = PHOTO_W * 0.5 + 16;
+      const margin = PHOTO_W * 0.5 + 14;
       const centerX = W * 0.5;
       const leftMin = margin;
       const leftMax = centerX - halfTree - margin;
@@ -343,8 +417,8 @@
       const rightMax = W - margin;
 
       const ranges = [];
-      if (leftMax - leftMin >= 14) ranges.push([leftMin, leftMax]);
-      if (rightMax - rightMin >= 14) ranges.push([rightMin, rightMax]);
+      if (leftMax - leftMin >= 12) ranges.push([leftMin, leftMax]);
+      if (rightMax - rightMin >= 12) ranges.push([rightMin, rightMax]);
 
       if (ranges.length === 0) {
         return Math.random() < 0.5 ? leftMin : rightMax;
@@ -355,8 +429,8 @@
     }
 
     function isOverlappingExistingPhoto(candidateX, candidateY, ignoreItem = null) {
-      const minDx = PHOTO_W + 16;
-      const minDy = PHOTO_H + 22;
+      const minDx = PHOTO_W + 12;
+      const minDy = PHOTO_H + 16;
       for (const other of fallingPhotos) {
         if (other === ignoreItem) continue;
         if (Math.abs(other.x - candidateX) < minDx && Math.abs(other.y - candidateY) < minDy) {
@@ -368,27 +442,25 @@
 
     function findNonOverlappingPhotoPos(desiredY, ignoreItem = null) {
       let y = desiredY;
-      for (let yAttempt = 0; yAttempt < 10; yAttempt++) {
-        for (let xAttempt = 0; xAttempt < 14; xAttempt++) {
+      for (let yAttempt = 0; yAttempt < 16; yAttempt++) {
+        for (let xAttempt = 0; xAttempt < 18; xAttempt++) {
           const x = pickSafePhotoX(y);
           if (!isOverlappingExistingPhoto(x, y, ignoreItem)) {
             return { x, y };
           }
         }
-        y -= PHOTO_H + 28;
+        y -= PHOTO_H + 22;
       }
       return { x: pickSafePhotoX(y), y };
     }
 
     const LIGHT_PALETTE = [
-      "215, 242, 255",
-      "168, 224, 255",
-      "255, 232, 185",
-      "190, 245, 235",
+      "185, 236, 255",
+      "255, 214, 118",
+      "126, 224, 212",
+      "255, 178, 198",
     ];
 
-    // Hạt hình nón 3D có tọa độ (x3d, y3d, z3d) quanh tâm cây
-    const TREE_CENTER_Y = (TREE_TOP_Y + TREE_BOT_Y) * 0.5;
     const coneParticles = [];
     for (let i = 0; i < 3100; i++) {
       const u = Math.pow(Math.random(), 0.72);
@@ -403,7 +475,7 @@
       const z3d = Math.sin(angle) * r3d + (Math.random() - 0.5) * 3.5;
       const y3d = yAbs - TREE_CENTER_Y + (Math.random() - 0.5) * 2.5;
 
-      const isOrnament = Math.random() < 0.095;
+      const isOrnament = Math.random() < 0.105;
       const colorRgb = isOrnament
         ? LIGHT_PALETTE[1 + (i % (LIGHT_PALETTE.length - 1))]
         : LIGHT_PALETTE[0];
@@ -412,7 +484,7 @@
         x3d,
         y3d,
         z3d,
-        baseR: isOrnament ? 2.5 + Math.random() * 0.9 : (Math.random() < 0.32 ? 1.15 : Math.random() < 0.8 ? 1.8 : 2.4),
+        baseR: isOrnament ? 2.55 + Math.random() * 0.9 : (Math.random() < 0.32 ? 1.15 : Math.random() < 0.8 ? 1.8 : 2.4),
         phase: Math.random() * Math.PI * 2,
         colorRgb,
         isOrnament,
@@ -420,7 +492,6 @@
       });
     }
 
-    // Dải sáng xoắn ốc 3D quấn quanh cây thông
     const spiralParticles = [];
     const nSpiral = 760;
     for (let i = 0; i < nSpiral; i++) {
@@ -438,8 +509,75 @@
       });
     }
 
-    // Hạt tuyết 3D nhiều tầng sâu (z từ -260 tới +240)
-    const snowDots = Array.from({ length: 340 }, (_, i) => {
+    // 10 đỉnh ngôi sao 5 cánh chụm nhọn (bán kính lõm 0.36)
+    const starVerticesBase = [];
+    for (let i = 0; i < 10; i++) {
+      const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+      const rad = i % 2 === 0 ? 1.0 : 0.36;
+      starVerticesBase.push({
+        x: Math.cos(ang) * rad,
+        y: Math.sin(ang) * rad,
+      });
+    }
+
+    const starParticles = [];
+    for (let i = 0; i < 10; i++) {
+      const next = (i + 1) % 10;
+      const p1 = starVerticesBase[i];
+      const p2 = starVerticesBase[next];
+      for (let s = 0; s < 14; s++) {
+        const u = s / 14;
+        const lx = p1.x + (p2.x - p1.x) * u;
+        const ly = p1.y + (p2.y - p1.y) * u;
+        starParticles.push({
+          lx,
+          ly,
+          r: 1.5 + Math.random() * 0.8,
+          phase: Math.random() * Math.PI * 2,
+          bright: i % 2 === 0,
+        });
+      }
+    }
+
+    const GIFT_BOXES_3D = [
+      {
+        xRatio: 0.24, hillIdx: 2, z3d: 26,
+        w: 24, h: 20, d: 18,
+        boxTop: "#ff4d6d", boxSide: "#c9184a", boxShade: "#800f2f",
+        ribbon: "#ffd166", ribbonDark: "#d99b26",
+        phase: 0.4,
+      },
+      {
+        xRatio: 0.34, hillIdx: 2, z3d: -18,
+        w: 17, h: 15, d: 14,
+        boxTop: "#56cfe1", boxSide: "#2b8cbe", boxShade: "#185a82",
+        ribbon: "#fff3b0", ribbonDark: "#d4b855",
+        phase: 1.5,
+      },
+      {
+        xRatio: 0.43, hillIdx: 2, z3d: 34,
+        w: 15, h: 13, d: 12,
+        boxTop: "#ff9f43", boxSide: "#e67e22", boxShade: "#9c4d10",
+        ribbon: "#e8f8ff", ribbonDark: "#9cc5dc",
+        phase: 2.3,
+      },
+      {
+        xRatio: 0.59, hillIdx: 2, z3d: 28,
+        w: 20, h: 17, d: 16,
+        boxTop: "#38d9a9", boxSide: "#12b886", boxShade: "#0b7253",
+        ribbon: "#ffd6e7", ribbonDark: "#d485a5",
+        phase: 3.1,
+      },
+      {
+        xRatio: 0.69, hillIdx: 2, z3d: -12,
+        w: 23, h: 19, d: 17,
+        boxTop: "#b197fc", boxSide: "#7950f2", boxShade: "#4c2ca8",
+        ribbon: "#ffcf56", ribbonDark: "#c99624",
+        phase: 4.0,
+      },
+    ];
+
+    const snowDots = Array.from({ length: 340 }, () => {
       const z3d = -250 + Math.random() * 480;
       const depthNorm = (z3d + 250) / 480;
       return {
@@ -449,7 +587,7 @@
         vy: (14 + depthNorm * 38) * (0.85 + Math.random() * 0.3),
         vx: (Math.random() - 0.5) * (10 + depthNorm * 18),
         r: 0.9 + depthNorm * 2.2,
-        alpha: 0.22 + depthNorm * 0.62,
+        alpha: 0.24 + depthNorm * 0.64,
         phase: Math.random() * Math.PI * 2,
       };
     });
@@ -471,7 +609,7 @@
         rot: Math.random() * Math.PI * 2,
         vrot: (Math.random() - 0.5) * 1.35,
         size: baseSize,
-        alpha: 0.42 + Math.random() * 0.46,
+        alpha: 0.44 + Math.random() * 0.46,
       };
     });
 
@@ -481,6 +619,7 @@
       const x = leftSide
         ? 58 + Math.random() * 84
         : (W - 142) + Math.random() * 84;
+      const tint = Math.random() < 0.5 ? "#f4fbff" : "#e3f4ff";
       return {
         text,
         x,
@@ -490,11 +629,51 @@
         sway: 7 + Math.random() * 8,
         freq: 0.85 + Math.random() * 0.6,
         phase: Math.random() * Math.PI * 2,
-        alpha: 0.82 + Math.random() * 0.16,
+        alpha: 0.88 + Math.random() * 0.11,
+        color: tint,
       };
     }
 
-    const AUTO_FRAME_CYCLE = ["deckle", "music", "newspaper"];
+    function spawnFallingIcon(customX = null, customY = null) {
+      const emoji = ICON_POOL[Math.floor(Math.random() * ICON_POOL.length)];
+      const x = customX !== null ? customX : 28 + Math.random() * (W - 56);
+      const y = customY !== null ? customY : -26 - Math.random() * 180;
+      return {
+        emoji,
+        x,
+        y,
+        z3d: -50 + Math.random() * 150,
+        vy: 28 + Math.random() * 18,
+        sway: 8 + Math.random() * 9,
+        freq: 0.8 + Math.random() * 0.75,
+        phase: Math.random() * Math.PI * 2,
+        rot: (Math.random() - 0.5) * 0.35,
+        vrot: (Math.random() - 0.5) * 1.4,
+        fontSize: 20 + Math.random() * 8,
+        alpha: 0.9 + Math.random() * 0.1,
+      };
+    }
+
+    const AUTO_FRAME_CYCLE = [
+      "xmas_red_gold",
+      "xmas_pine",
+      "xmas_candy",
+      "xmas_frost",
+      "y2k_chrome",
+      "y2k_pink",
+      "y2k_star",
+      "y2k_holo",
+      "y2k_film",
+      "deckle",
+      "jagged_paper",
+      "vintage_tear",
+      "scorched_tear",
+      "tape_card",
+      "polaroid_snow",
+      "gold_foil",
+      "newspaper",
+      "music",
+    ];
 
     function resolveFrameStyle(orderIdx) {
       const mode = FRAME_MODES[frameModeIdx].id;
@@ -507,7 +686,7 @@
     function spawnFallingPhoto(img, orderIdx = 0, customY = null, ignoreItem = null) {
       const startY = customY !== null
         ? customY
-        : (-95 - orderIdx * PHOTO_STAGGER_Y - Math.random() * 30);
+        : (-95 - orderIdx * PHOTO_STAGGER_Y - Math.random() * 24);
       const pos = findNonOverlappingPhotoPos(startY, ignoreItem);
       return {
         img,
@@ -525,7 +704,7 @@
 
     function getTargetPhotoCount() {
       if (uploadedImages.length === 0) return 0;
-      return Math.min(4, uploadedImages.length);
+      return Math.min(MAX_FALLING_PHOTOS, uploadedImages.length);
     }
 
     function getRecommendedRecordDurationSec() {
@@ -537,15 +716,26 @@
       return Math.ceil(T_NAME_END + fallSec + 1.2);
     }
 
+    function updatePhotoCountHint() {
+      const hintEl = document.getElementById("photoCountHint");
+      if (!hintEl) return;
+      if (uploadedImages.length === 0) {
+        hintEl.textContent = "Giới hạn 8 ảnh · Chưa thêm ảnh";
+      } else {
+        const activeCount = getTargetPhotoCount();
+        hintEl.textContent = `Đang rơi ${activeCount}/${MAX_FALLING_PHOTOS} ảnh (tải lên: ${uploadedImages.length})`;
+      }
+    }
+
     function updateTrimTip() {
       const tipEl = document.getElementById("trimTip");
       if (!tipEl) return;
       const estSec = getRecommendedRecordDurationSec();
       const shownCount = getTargetPhotoCount();
       if (shownCount > 0) {
-        tipEl.textContent = `Gợi ý cắt: 0–4.8s cây · 4.8–7.2s tên · từ 7.2s rơi ${shownCount} ảnh (quay đủ ~${estSec}s)`;
+        tipEl.textContent = `Giới hạn 8 ảnh · 0–4.8s cây · 4.8–7.2s tên · từ 7.2s rơi ${shownCount} ảnh (~${estSec}s)`;
       } else {
-        tipEl.textContent = `Gợi ý căn cắt: 0–4.8s cây · 4.8–7.2s tên · từ 7.2s rơi chữ (quay đủ ~${estSec}s)`;
+        tipEl.textContent = `Giới hạn 8 ảnh · 0–4.8s cây · 4.8–7.2s tên · từ 7.2s rơi chữ & icon (~${estSec}s)`;
       }
     }
 
@@ -553,6 +743,10 @@
       fallingWishes.length = 0;
       for (let i = 0; i < 6; i++) {
         fallingWishes.push(spawnFallingWish(-30 - i * 135));
+      }
+      fallingIcons.length = 0;
+      for (let i = 0; i < 12; i++) {
+        fallingIcons.push(spawnFallingIcon(null, -24 - i * 68));
       }
       fallingPhotos.length = 0;
       const shownCount = getTargetPhotoCount();
@@ -562,6 +756,7 @@
           fallingPhotos.push(spawnFallingPhoto(img, i));
         }
       }
+      updatePhotoCountHint();
       updateTrimTip();
     }
 
@@ -570,36 +765,71 @@
     function traceRaggedRectPath(c2d, x, y, w, h, amp, step, seed) {
       c2d.beginPath();
       let idx = 0;
-      const nTop = Math.max(4, Math.round(w / step));
+      const nTop = Math.max(6, Math.round(w / step));
       for (let i = 0; i <= nTop; i++) {
         const px = x + (w * i) / nTop;
-        const j = i === 0 || i === nTop ? 0 : Math.sin(seed * 3.1 + idx * 2.3) * amp;
+        const j = i === 0 || i === nTop
+          ? 0
+          : (Math.sin(seed * 3.1 + idx * 2.3) * 0.6 + Math.cos(seed * 1.9 + idx * 5.3) * 0.4) * amp;
         if (i === 0) c2d.moveTo(px, y + j);
         else c2d.lineTo(px, y + j);
         idx++;
       }
-      const nRight = Math.max(4, Math.round(h / step));
+      const nRight = Math.max(6, Math.round(h / step));
       for (let i = 1; i <= nRight; i++) {
         const py = y + (h * i) / nRight;
-        const j = i === nRight ? 0 : Math.cos(seed * 2.7 + idx * 2.1) * amp;
+        const j = i === nRight
+          ? 0
+          : (Math.cos(seed * 2.7 + idx * 2.1) * 0.6 + Math.sin(seed * 4.7 + idx * 4.1) * 0.4) * amp;
         c2d.lineTo(x + w + j, py);
         idx++;
       }
-      const nBot = Math.max(4, Math.round(w / step));
+      const nBot = Math.max(6, Math.round(w / step));
       for (let i = 1; i <= nBot; i++) {
         const px = x + w - (w * i) / nBot;
-        const j = i === nBot ? 0 : Math.sin(seed * 4.3 + idx * 1.9) * amp;
+        const j = i === nBot
+          ? 0
+          : (Math.sin(seed * 4.3 + idx * 1.9) * 0.6 + Math.cos(seed * 3.3 + idx * 4.9) * 0.4) * amp;
         c2d.lineTo(px, y + h + j);
         idx++;
       }
-      const nLeft = Math.max(4, Math.round(h / step));
+      const nLeft = Math.max(6, Math.round(h / step));
       for (let i = 1; i <= nLeft; i++) {
         const py = y + h - (h * i) / nLeft;
-        const j = i === nLeft ? 0 : Math.cos(seed * 1.9 + idx * 2.5) * amp;
+        const j = i === nLeft
+          ? 0
+          : (Math.cos(seed * 1.9 + idx * 2.5) * 0.6 + Math.sin(seed * 3.9 + idx * 3.7) * 0.4) * amp;
         c2d.lineTo(x + j, py);
         idx++;
       }
       c2d.closePath();
+    }
+
+    function drawTapeStrip(tx, ty, angle, len, w) {
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.rotate(angle);
+      ctx.fillStyle = "rgba(255, 244, 206, 0.56)";
+      ctx.fillRect(-len * 0.5, -w * 0.5, len, w);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+      ctx.lineWidth = 0.8;
+      ctx.strokeRect(-len * 0.5, -w * 0.5, len, w);
+      ctx.restore();
+    }
+
+    function drawY2KSparkle(sx, sy, size, color = "#ffffff") {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, -size);
+      ctx.quadraticCurveTo(0, 0, size, 0);
+      ctx.quadraticCurveTo(0, 0, 0, size);
+      ctx.quadraticCurveTo(0, 0, -size, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -size);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     }
 
     function drawFramedPhotoCard(p, dims, cw, ch) {
@@ -614,43 +844,261 @@
       const styleId = resolveFrameStyle(p.orderIdx);
 
       ctx.save();
-      ctx.shadowColor = "rgba(0, 0, 0, 0.62)";
-      ctx.shadowBlur = 16;
-      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-      ctx.fillRect(x - 6, y - 6, cw + 12, ch + 12);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
+      ctx.shadowBlur = 20;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = "rgba(4, 10, 20, 0.45)";
+      ctx.fillRect(x - 5, y - 5, cw + 10, ch + 10);
       ctx.restore();
 
-      if (styleId === "deckle") {
-        ctx.save();
-        ctx.fillStyle = "rgba(244, 249, 255, 0.96)";
-        traceRaggedRectPath(ctx, x - 7, y - 7, cw + 14, ch + 14, 2.2, 8, seed);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(180, 205, 232, 0.85)";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-        ctx.restore();
-      } else if (styleId === "music") {
-        ctx.save();
-        ctx.fillStyle = "#b9dcf7";
-        ctx.fillRect(x - 8, y - 8, cw + 16, ch + 16);
-        ctx.strokeStyle = "#4d84b8";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x - 6.5, y - 6.5, cw + 13, ch + 13);
-        ctx.fillStyle = "#4d84b8";
-        ctx.beginPath();
-        ctx.arc(x - 4, y - 4, 2.2, 0, Math.PI * 2);
-        ctx.arc(x + cw + 4, y + ch + 4, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      } else {
-        ctx.save();
-        ctx.fillStyle = "#e8e3d8";
-        traceRaggedRectPath(ctx, x - 8, y - 8, cw + 16, ch + 16, 3.2, 7, seed + 4);
-        ctx.fill();
-        ctx.strokeStyle = "#2b2b2b";
-        ctx.lineWidth = 1.3;
-        ctx.stroke();
-        ctx.restore();
+      if (photoBorderEnabled) {
+        if (styleId === "xmas_red_gold") {
+          ctx.save();
+          const grad = ctx.createLinearGradient(x - 8, y - 8, x + cw + 8, y + ch + 8);
+          grad.addColorStop(0, "#d92638");
+          grad.addColorStop(0.5, "#a81424");
+          grad.addColorStop(1, "#e03146");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.roundRect(x - 8, y - 8, cw + 16, ch + 16, 7);
+          ctx.fill();
+          ctx.strokeStyle = "#ffd166";
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(x - 5, y - 5, cw + 10, ch + 10);
+          ctx.fillStyle = "#ffe680";
+          ctx.beginPath();
+          ctx.arc(x - 4, y - 4, 2.2, 0, Math.PI * 2);
+          ctx.arc(x + cw + 4, y - 4, 2.2, 0, Math.PI * 2);
+          ctx.arc(x - 4, y + ch + 4, 2.2, 0, Math.PI * 2);
+          ctx.arc(x + cw + 4, y + ch + 4, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (styleId === "xmas_pine") {
+          ctx.save();
+          const grad = ctx.createLinearGradient(x - 8, y - 8, x + cw + 8, y + ch + 8);
+          grad.addColorStop(0, "#1f7a4c");
+          grad.addColorStop(0.5, "#145735");
+          grad.addColorStop(1, "#268f5a");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.roundRect(x - 8, y - 8, cw + 16, ch + 16, 7);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255, 224, 130, 0.85)";
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(x - 4.5, y - 4.5, cw + 9, ch + 9);
+          ctx.fillStyle = "#ff4d6d";
+          ctx.beginPath();
+          ctx.arc(x - 3.5, y - 3.5, 2.4, 0, Math.PI * 2);
+          ctx.arc(x + cw + 3.5, y + ch + 3.5, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (styleId === "xmas_candy") {
+          ctx.save();
+          ctx.fillStyle = "#fff8f8";
+          ctx.beginPath();
+          ctx.roundRect(x - 8, y - 8, cw + 16, ch + 16, 7);
+          ctx.fill();
+          ctx.save();
+          ctx.clip();
+          ctx.strokeStyle = "#e03131";
+          ctx.lineWidth = 4;
+          for (let offset = -ch - 30; offset < cw + ch + 30; offset += 14) {
+            ctx.beginPath();
+            ctx.moveTo(x + offset, y - 10);
+            ctx.lineTo(x + offset - 22, y + ch + 10);
+            ctx.stroke();
+          }
+          ctx.restore();
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(x - 3, y - 3, cw + 6, ch + 6);
+          ctx.restore();
+        } else if (styleId === "xmas_frost") {
+          ctx.save();
+          const grad = ctx.createLinearGradient(x - 8, y - 8, x + cw + 8, y + ch + 8);
+          grad.addColorStop(0, "#cdeeff");
+          grad.addColorStop(0.5, "#8bc9f2");
+          grad.addColorStop(1, "#d8f2ff");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.roundRect(x - 8, y - 8, cw + 16, ch + 16, 8);
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          drawY2KSparkle(x - 4, y - 4, 5.5, "#ffffff");
+          drawY2KSparkle(x + cw + 4, y + ch + 4, 5.5, "#ffffff");
+          ctx.restore();
+        } else if (styleId === "y2k_chrome") {
+          ctx.save();
+          const chromeGrad = ctx.createLinearGradient(x - 8, y - 8, x + cw + 8, y + ch + 8);
+          chromeGrad.addColorStop(0, "#ffffff");
+          chromeGrad.addColorStop(0.22, "#9ab6d4");
+          chromeGrad.addColorStop(0.48, "#f5fbff");
+          chromeGrad.addColorStop(0.75, "#6b88ab");
+          chromeGrad.addColorStop(1, "#e8f3ff");
+          ctx.fillStyle = chromeGrad;
+          ctx.beginPath();
+          ctx.roundRect(x - 7.5, y - 7.5, cw + 15, ch + 15, 7);
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          drawY2KSparkle(x - 5, y - 5, 6.5, "#ffffff");
+          drawY2KSparkle(x + cw + 5, y + ch + 5, 5.5, "#d8eeff");
+          ctx.restore();
+        } else if (styleId === "y2k_pink") {
+          ctx.save();
+          const pinkGrad = ctx.createLinearGradient(x - 8, y - 8, x + cw + 8, y + ch + 8);
+          pinkGrad.addColorStop(0, "#ff85c0");
+          pinkGrad.addColorStop(0.5, "#ffc2e2");
+          pinkGrad.addColorStop(1, "#c471ed");
+          ctx.fillStyle = pinkGrad;
+          ctx.beginPath();
+          ctx.roundRect(x - 7.5, y - 7.5, cw + 15, ch + 15, 8);
+          ctx.fill();
+          ctx.strokeStyle = "#fff0f8";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          drawY2KSparkle(x + cw + 4, y - 4, 6.5, "#fff5fa");
+          drawY2KSparkle(x - 4, y + ch + 4, 5.5, "#ffd6ec");
+          ctx.restore();
+        } else if (styleId === "y2k_star") {
+          ctx.save();
+          ctx.fillStyle = "#141a33";
+          ctx.beginPath();
+          ctx.roundRect(x - 8, y - 8, cw + 16, ch + 16, 6);
+          ctx.fill();
+          ctx.strokeStyle = "#7cf2ff";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          drawY2KSparkle(x - 5, y - 5, 7, "#7cf2ff");
+          drawY2KSparkle(x + cw + 5, y - 4, 5.5, "#ff7eb6");
+          drawY2KSparkle(x + cw + 5, y + ch + 5, 7, "#ffe66d");
+          ctx.restore();
+        } else if (styleId === "y2k_holo") {
+          ctx.save();
+          const holoGrad = ctx.createLinearGradient(x - 8, y - 8, x + cw + 8, y + ch + 8);
+          holoGrad.addColorStop(0, "#85ffbd");
+          holoGrad.addColorStop(0.35, "#85c7ff");
+          holoGrad.addColorStop(0.7, "#e39eff");
+          holoGrad.addColorStop(1, "#fff385");
+          ctx.fillStyle = holoGrad;
+          ctx.beginPath();
+          ctx.roundRect(x - 7.5, y - 7.5, cw + 15, ch + 15, 7);
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+          drawY2KSparkle(x, y - 6, 5.5, "#ffffff");
+          ctx.restore();
+        } else if (styleId === "y2k_film") {
+          ctx.save();
+          ctx.fillStyle = "#191c24";
+          ctx.fillRect(x - 10, y - 7, cw + 20, ch + 14);
+          ctx.fillStyle = "#f2f5fa";
+          const holeStep = 14;
+          for (let hy = y - 4; hy <= y + ch + 2; hy += holeStep) {
+            ctx.fillRect(x - 8, hy, 3.6, 6.5);
+            ctx.fillRect(x + cw + 4.4, hy, 3.6, 6.5);
+          }
+          ctx.restore();
+        } else if (styleId === "deckle") {
+          ctx.save();
+          traceRaggedRectPath(ctx, x - 7.5, y - 7.5, cw + 15, ch + 15, 2.8, 6.5, seed);
+          ctx.fillStyle = "#eef6ff";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(145, 185, 224, 0.85)";
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+          ctx.restore();
+        } else if (styleId === "jagged_paper") {
+          ctx.save();
+          traceRaggedRectPath(ctx, x - 9, y - 9, cw + 18, ch + 18, 5.2, 4.8, seed + 2.3);
+          ctx.fillStyle = "#f9f5ec";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(110, 96, 78, 0.85)";
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+          ctx.restore();
+        } else if (styleId === "vintage_tear") {
+          ctx.save();
+          traceRaggedRectPath(ctx, x - 9.5, y - 9.5, cw + 19, ch + 19, 4.4, 5.5, seed + 6.1);
+          const g = ctx.createLinearGradient(x - 10, y - 10, x + cw + 10, y + ch + 10);
+          g.addColorStop(0, "#f2e6cc");
+          g.addColorStop(0.55, "#e3cfa6");
+          g.addColorStop(1, "#cfb382");
+          ctx.fillStyle = g;
+          ctx.fill();
+          ctx.strokeStyle = "#7a5b35";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.restore();
+        } else if (styleId === "scorched_tear") {
+          ctx.save();
+          traceRaggedRectPath(ctx, x - 9, y - 9, cw + 18, ch + 18, 4.8, 5.2, seed + 11.2);
+          const g = ctx.createRadialGradient(0, 0, cw * 0.25, 0, 0, cw * 0.85);
+          g.addColorStop(0, "#f5ecd8");
+          g.addColorStop(0.75, "#d8be92");
+          g.addColorStop(1, "#7c522c");
+          ctx.fillStyle = g;
+          ctx.fill();
+          ctx.strokeStyle = "#4d2e14";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.restore();
+        } else if (styleId === "tape_card") {
+          ctx.save();
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(x - 6, y - 6, cw + 12, ch + 12);
+          ctx.strokeStyle = "rgba(190, 215, 240, 0.7)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x - 6, y - 6, cw + 12, ch + 12);
+          ctx.restore();
+        } else if (styleId === "polaroid_snow") {
+          ctx.save();
+          traceRaggedRectPath(ctx, x - 7, y - 7, cw + 14, ch + 22, 1.8, 8, seed + 14.4);
+          ctx.fillStyle = "#f4f9ff";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(165, 205, 240, 0.75)";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.restore();
+        } else if (styleId === "gold_foil") {
+          ctx.save();
+          const goldGrad = ctx.createLinearGradient(x - 8, y - 8, x + cw + 8, y + ch + 8);
+          goldGrad.addColorStop(0, "#fff0a8");
+          goldGrad.addColorStop(0.45, "#e6b44c");
+          goldGrad.addColorStop(1, "#9c6d19");
+          ctx.fillStyle = goldGrad;
+          ctx.fillRect(x - 7, y - 7, cw + 14, ch + 14);
+          ctx.strokeStyle = "#fff8d6";
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(x - 4.5, y - 4.5, cw + 9, ch + 9);
+          ctx.restore();
+        } else if (styleId === "music") {
+          ctx.save();
+          traceRaggedRectPath(ctx, x - 8, y - 8, cw + 16, ch + 16, 2.2, 7, seed + 8.5);
+          ctx.fillStyle = "#b9dcf7";
+          ctx.fill();
+          ctx.strokeStyle = "#4d84b8";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.fillStyle = "#3b6e9e";
+          ctx.beginPath();
+          ctx.arc(x - 4, y - 4, 2.2, 0, Math.PI * 2);
+          ctx.arc(x + cw + 4, y + ch + 4, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.save();
+          traceRaggedRectPath(ctx, x - 9, y - 9, cw + 18, ch + 18, 4.4, 5.8, seed + 4);
+          ctx.fillStyle = "#e8e2d5";
+          ctx.fill();
+          ctx.strokeStyle = "#2b2b2b";
+          ctx.lineWidth = 1.35;
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
       ctx.save();
@@ -660,9 +1108,16 @@
       ctx.drawImage(p.img, x + (cw - dw) / 2, y + (ch - dh) / 2, dw, dh);
       ctx.restore();
 
-      ctx.strokeStyle = styleId === "music" ? "#d9f0ff" : "#ffffff";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x, y, cw, ch);
+      if (photoBorderEnabled) {
+        ctx.strokeStyle = styleId === "gold_foil" || styleId === "xmas_red_gold" ? "#ffe999" : "#ffffff";
+        ctx.lineWidth = 1.8;
+        ctx.strokeRect(x, y, cw, ch);
+
+        if (styleId === "tape_card") {
+          drawTapeStrip(x + 8, y - 4, -0.42, 26, 8.5);
+          drawTapeStrip(x + cw - 8, y - 4, 0.42, 26, 8.5);
+        }
+      }
     }
 
     function drawSnowflake6(fl, scaleFactor = 1) {
@@ -672,14 +1127,14 @@
       ctx.rotate(fl.rot);
 
       const halo = ctx.createRadialGradient(0, 0, 0.5, 0, 0, fl.size * 1.55);
-      halo.addColorStop(0, rgba("215, 242, 255", fl.alpha * 0.34));
-      halo.addColorStop(1, "rgba(215, 242, 255, 0)");
+      halo.addColorStop(0, rgba("205, 240, 255", fl.alpha * 0.36));
+      halo.addColorStop(1, "rgba(205, 240, 255, 0)");
       ctx.fillStyle = halo;
       ctx.beginPath();
       ctx.arc(0, 0, fl.size * 1.55, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = rgba("235, 249, 255", Math.min(1, fl.alpha * 1.15));
+      ctx.strokeStyle = rgba("236, 250, 255", Math.min(1, fl.alpha * 1.18));
       ctx.lineWidth = fl.size > 11 ? 1.45 : 1.15;
       ctx.lineCap = "round";
 
@@ -717,15 +1172,16 @@
 
     function drawBackground(timeSec) {
       const bg = ctx.createLinearGradient(0, 0, 0, H);
-      bg.addColorStop(0, "#091426");
-      bg.addColorStop(0.55, "#132642");
-      bg.addColorStop(1, "#1c385c");
+      bg.addColorStop(0, "#061022");
+      bg.addColorStop(0.52, "#102546");
+      bg.addColorStop(1, "#193963");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      const glow = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.45, 360);
-      glow.addColorStop(0, rgba("95, 172, 250", 0.2 + 0.03 * Math.sin(timeSec * 1.5)));
-      glow.addColorStop(1, "rgba(10, 22, 40, 0)");
+      const glow = ctx.createRadialGradient(W * 0.5, H * 0.44, 24, W * 0.5, H * 0.44, 380);
+      glow.addColorStop(0, rgba("96, 188, 255", 0.23 + 0.035 * Math.sin(timeSec * 1.5)));
+      glow.addColorStop(0.6, rgba("48, 114, 198", 0.08));
+      glow.addColorStop(1, "rgba(8, 20, 38, 0)");
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, W, H);
     }
@@ -735,56 +1191,55 @@
       const cx = W * 0.5;
       const cy = (TREE_TOP_Y + TREE_BOT_Y) * 0.51;
       const pulse = 0.92 + 0.08 * Math.sin(timeSec * 2.6);
-      const aura = ctx.createRadialGradient(cx, cy, 18, cx, cy, 235 * pulse);
-      aura.addColorStop(0, rgba("115, 192, 255", 0.16 * visP));
-      aura.addColorStop(0.55, rgba("72, 138, 215", 0.07 * visP));
-      aura.addColorStop(1, "rgba(20, 45, 90, 0)");
+      const aura = ctx.createRadialGradient(cx, cy, 20, cx, cy, 240 * pulse);
+      aura.addColorStop(0, rgba("126, 214, 255", 0.19 * visP));
+      aura.addColorStop(0.55, rgba("76, 152, 232", 0.08 * visP));
+      aura.addColorStop(1, "rgba(18, 42, 84, 0)");
       ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.ellipse(cx, cy, 215 * pulse, 260 * pulse, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy, 220 * pulse, 265 * pulse, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Hệ 5 lớp đồi tuyết 3D phân tầng chiều sâu + bóng đổ + gợn tuyết
     const SNOW_HILLS_3D = [
       {
         baseY: H * 0.725,
         amp1: 13, freq1: 0.007, phase1: 0.2,
         amp2: 6, freq2: 0.016, phase2: 1.3,
-        topColor: "#46638a", midColor: "#364f70", botColor: "#283c59",
-        rimColor: "rgba(170, 206, 240, 0.35)", rimWidth: 1.4,
+        topColor: "#466894", midColor: "#345175", botColor: "#243b59",
+        rimColor: "rgba(175, 216, 250, 0.38)", rimWidth: 1.4,
         driftX: 3.5,
       },
       {
         baseY: H * 0.748,
         amp1: 16, freq1: 0.0085, phase1: 1.1,
         amp2: 7, freq2: 0.019, phase2: 2.4,
-        topColor: "#698bb5", midColor: "#4e6d96", botColor: "#385275",
-        rimColor: "rgba(205, 230, 252, 0.52)", rimWidth: 1.8,
+        topColor: "#6d93c2", midColor: "#4e719e", botColor: "#355278",
+        rimColor: "rgba(210, 236, 255, 0.55)", rimWidth: 1.8,
         driftX: 6.5,
       },
       {
         baseY: H * 0.774,
         amp1: 20, freq1: 0.0075, phase1: -0.5,
         amp2: 8, freq2: 0.021, phase2: 0.8,
-        topColor: "#c2dcf7", midColor: "#8eaed6", botColor: "#6384b0",
-        rimColor: "rgba(242, 250, 255, 0.92)", rimWidth: 2.4,
+        topColor: "#cce4fc", midColor: "#95b7e0", botColor: "#6589b8",
+        rimColor: "rgba(246, 252, 255, 0.95)", rimWidth: 2.4,
         driftX: 11,
       },
       {
         baseY: H * 0.812,
         amp1: 17, freq1: 0.009, phase1: 2.1,
         amp2: 7, freq2: 0.024, phase2: -1.1,
-        topColor: "#a8c7ec", midColor: "#7c9ec9", botColor: "#54749e",
-        rimColor: "rgba(232, 246, 255, 0.78)", rimWidth: 2.1,
+        topColor: "#b2d1f5", midColor: "#80a6d4", botColor: "#5478a6",
+        rimColor: "rgba(236, 248, 255, 0.82)", rimWidth: 2.1,
         driftX: 16,
       },
       {
         baseY: H * 0.858,
         amp1: 14, freq1: 0.008, phase1: 1.4,
         amp2: 6, freq2: 0.019, phase2: 0.4,
-        topColor: "#8fb1db", midColor: "#688ab5", botColor: "#46658f",
-        rimColor: "rgba(220, 240, 258, 0.7)", rimWidth: 2.0,
+        topColor: "#97bce6", midColor: "#6a91bf", botColor: "#456894",
+        rimColor: "rgba(225, 244, 258, 0.74)", rimWidth: 2.0,
         driftX: 22,
       },
     ];
@@ -799,18 +1254,92 @@
       );
     }
 
+    function drawGiftBox3D(gb, gx, gy, scale, timeSec) {
+      const hop = Math.max(0, Math.sin(timeSec * 2.4 + gb.phase)) * 2.2;
+      const w = gb.w * scale;
+      const h = gb.h * scale;
+      const d = gb.d * scale;
+      const dx = d * 0.45;
+      const dy = d * 0.32;
+      const lidH = Math.max(3.5, h * 0.24);
+
+      ctx.save();
+      ctx.fillStyle = "rgba(14, 28, 50, 0.44)";
+      ctx.beginPath();
+      ctx.ellipse(gx - dx * 0.25, gy + 2, w * 0.68, d * 0.26, -0.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.translate(gx, gy - hop);
+
+      ctx.fillStyle = gb.boxSide;
+      ctx.fillRect(-w * 0.5, -h, w, h);
+
+      ctx.fillStyle = gb.boxShade;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5, -h);
+      ctx.lineTo(w * 0.5 + dx, -h - dy);
+      ctx.lineTo(w * 0.5 + dx, -dy);
+      ctx.lineTo(w * 0.5, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      const lidY = -h - lidH * 0.45;
+      ctx.fillStyle = gb.boxTop;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.54, lidY);
+      ctx.lineTo(-w * 0.54 + dx, lidY - dy);
+      ctx.lineTo(w * 0.54 + dx, lidY - dy);
+      ctx.lineTo(w * 0.54, lidY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = gb.boxSide;
+      ctx.fillRect(-w * 0.54, lidY, w * 1.08, lidH);
+
+      ctx.fillStyle = gb.boxShade;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.54, lidY);
+      ctx.lineTo(w * 0.54 + dx, lidY - dy);
+      ctx.lineTo(w * 0.54 + dx, lidY - dy + lidH);
+      ctx.lineTo(w * 0.54, lidY + lidH);
+      ctx.closePath();
+      ctx.fill();
+
+      const ribW = Math.max(2.6, w * 0.16);
+      ctx.fillStyle = gb.ribbon;
+      ctx.fillRect(-ribW * 0.5, lidY, ribW, h + lidH * 0.45);
+      ctx.fillRect(-w * 0.54, lidY + lidH * 0.35, w * 1.08, Math.max(2, lidH * 0.35));
+
+      ctx.fillStyle = gb.ribbonDark;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.54, lidY + lidH * 0.35);
+      ctx.lineTo(w * 0.54 + dx, lidY - dy + lidH * 0.35);
+      ctx.lineTo(w * 0.54 + dx, lidY - dy + lidH * 0.7);
+      ctx.lineTo(w * 0.54, lidY + lidH * 0.7);
+      ctx.closePath();
+      ctx.fill();
+
+      const bowY = lidY - dy * 0.45;
+      const bowX = dx * 0.45;
+      ctx.fillStyle = gb.ribbon;
+      ctx.beginPath();
+      ctx.ellipse(bowX - ribW * 0.9, bowY, ribW * 0.85, ribW * 0.5, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(bowX + ribW * 0.9, bowY, ribW * 0.85, ribW * 0.5, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
     function drawHillsAndSnowman(timeSec) {
-      // Bóng đổ mềm dưới chân cây thông lên mặt tuyết 3D
       const shadowGrad = ctx.createRadialGradient(W * 0.5, TREE_BOT_Y + 12, 10, W * 0.5, TREE_BOT_Y + 18, 175);
-      shadowGrad.addColorStop(0, "rgba(12, 24, 44, 0.52)");
-      shadowGrad.addColorStop(0.6, "rgba(18, 36, 64, 0.22)");
-      shadowGrad.addColorStop(1, "rgba(18, 36, 64, 0)");
+      shadowGrad.addColorStop(0, "rgba(10, 22, 42, 0.56)");
+      shadowGrad.addColorStop(0.6, "rgba(16, 36, 66, 0.24)");
+      shadowGrad.addColorStop(1, "rgba(16, 36, 66, 0)");
       ctx.fillStyle = shadowGrad;
       ctx.beginPath();
       ctx.ellipse(W * 0.5, TREE_BOT_Y + 18, 175, 26, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Vẽ từng lớp đồi tuyết từ xa tới gần
       for (let hIdx = 0; hIdx < SNOW_HILLS_3D.length; hIdx++) {
         const hill = SNOW_HILLS_3D[hIdx];
         const grad = ctx.createLinearGradient(0, hill.baseY - 22, 0, H);
@@ -831,17 +1360,15 @@
         ctx.fillStyle = grad;
         ctx.fill();
 
-        // Đường viền tuyết bắt sáng
         ctx.beginPath();
         ridge.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
         ctx.strokeStyle = hill.rimColor;
         ctx.lineWidth = hill.rimWidth;
         ctx.stroke();
 
-        // Gợn sóng tuyết 3D chạy ngang sườn đồi
         if (hIdx >= 1) {
           ctx.save();
-          ctx.strokeStyle = rgba("235, 248, 255", 0.14 + hIdx * 0.03);
+          ctx.strokeStyle = rgba("238, 250, 255", 0.15 + hIdx * 0.03);
           ctx.lineWidth = 1.2;
           const waveY0 = hill.baseY + 18 + hIdx * 5;
           ctx.beginPath();
@@ -853,9 +1380,24 @@
           ctx.stroke();
           ctx.restore();
         }
+
+        if (hIdx === 2) {
+          const sortedGifts = GIFT_BOXES_3D
+            .map((gb) => {
+              const gx = W * gb.xRatio;
+              const baseGroundY = sampleHillY(hill, gx, timeSec) - 1;
+              const proj = project3D(gx - W * 0.5, 0, gb.z3d, W * 0.5, baseGroundY, 560);
+              return { gb, x: proj.x, y: proj.y, z: gb.z3d, scale: proj.scale };
+            })
+            .sort((a, b) => a.z - b.z);
+
+          for (let g = 0; g < sortedGifts.length; g++) {
+            const item = sortedGifts[g];
+            drawGiftBox3D(item.gb, item.x, item.y, item.scale, timeSec);
+          }
+        }
       }
 
-      // Người tuyết nổi khối 3D nằm trên lớp đồi thứ 3
       const midHill = SNOW_HILLS_3D[2];
       const sx = W * 0.872;
       const sy = sampleHillY(midHill, sx, timeSec) - 2;
@@ -864,7 +1406,7 @@
       const tilt = 0.03 * Math.cos(timeSec * 1.7);
 
       ctx.save();
-      ctx.fillStyle = "rgba(20, 34, 56, 0.42)";
+      ctx.fillStyle = "rgba(18, 32, 54, 0.44)";
       ctx.beginPath();
       ctx.ellipse(sx - 5, sy + 3, 25, 7.5, -0.1, 0, Math.PI * 2);
       ctx.fill();
@@ -874,7 +1416,7 @@
       ctx.translate(sx, sy + bob);
       ctx.rotate(tilt);
 
-      ctx.strokeStyle = "#5a3d28";
+      ctx.strokeStyle = "#6b442a";
       ctx.lineCap = "round";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -890,14 +1432,14 @@
 
       const bodyGrad = ctx.createRadialGradient(-6, -20, 3, 0, -14, 19);
       bodyGrad.addColorStop(0, "#ffffff");
-      bodyGrad.addColorStop(0.65, "#dce9f8");
-      bodyGrad.addColorStop(1, "#8faad0");
+      bodyGrad.addColorStop(0.65, "#e0eefa");
+      bodyGrad.addColorStop(1, "#90aed6");
       ctx.fillStyle = bodyGrad;
       ctx.beginPath();
       ctx.arc(0, -14, 17, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "#262f3d";
+      ctx.fillStyle = "#242e3d";
       [-19, -13, -7].forEach((by) => {
         ctx.beginPath();
         ctx.arc(1.8, by, 1.85, 0, Math.PI * 2);
@@ -906,15 +1448,15 @@
 
       const headGrad = ctx.createRadialGradient(-4.5, -42, 2, 0, -37, 13.5);
       headGrad.addColorStop(0, "#ffffff");
-      headGrad.addColorStop(0.7, "#dfeaf7");
-      headGrad.addColorStop(1, "#94b0d4");
+      headGrad.addColorStop(0.7, "#e2effa");
+      headGrad.addColorStop(1, "#95b2d6");
       ctx.fillStyle = headGrad;
       ctx.beginPath();
       ctx.arc(0, -37, 11.8, 0, Math.PI * 2);
       ctx.fill();
 
       [-4.2, 3.8].forEach((ex) => {
-        ctx.fillStyle = "#1c2432";
+        ctx.fillStyle = "#1b2332";
         ctx.beginPath();
         ctx.arc(ex, -38.5, 2.0, 0, Math.PI * 2);
         ctx.fill();
@@ -924,7 +1466,7 @@
         ctx.fill();
       });
 
-      ctx.fillStyle = "#ff8b38";
+      ctx.fillStyle = "#ff8f3b";
       ctx.beginPath();
       ctx.moveTo(0, -36.5);
       ctx.lineTo(12, -34);
@@ -932,7 +1474,7 @@
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = "#c95816";
+      ctx.fillStyle = "#cc5916";
       ctx.beginPath();
       ctx.moveTo(0, -34.2);
       ctx.lineTo(12, -34);
@@ -940,7 +1482,7 @@
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = "#2b3546";
+      ctx.fillStyle = "#293345";
       [-3.5, -1.2, 1.2, 3.5].forEach((mx, i) => {
         const my = -30.2 + (i === 1 || i === 2 ? 0.9 : 0.2);
         ctx.beginPath();
@@ -948,12 +1490,12 @@
         ctx.fill();
       });
 
-      ctx.fillStyle = "#c92a37";
+      ctx.fillStyle = "#d62839";
       ctx.beginPath();
       ctx.roundRect(-11, -28.5, 22, 5.2, 2.5);
       ctx.fill();
 
-      ctx.fillStyle = "#e03e4b";
+      ctx.fillStyle = "#ff4d6d";
       ctx.beginPath();
       ctx.roundRect(-7, -25, 6.5, 11.5, 2);
       ctx.fill();
@@ -961,58 +1503,116 @@
       ctx.save();
       ctx.translate(0, -47);
       ctx.rotate(-0.06);
-      ctx.fillStyle = "#1a202c";
+      ctx.fillStyle = "#19202e";
       ctx.beginPath();
       ctx.ellipse(0, 0, 15.8, 3.6, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "#222938";
+      ctx.fillStyle = "#232c3d";
       ctx.fillRect(-9, -11.5, 18, 11.5);
-      ctx.fillStyle = "#d63845";
+      ctx.fillStyle = "#ff4d6d";
       ctx.fillRect(-9, -3.5, 18, 2.6);
-      ctx.fillStyle = "#394357";
+      ctx.fillStyle = "#ffd166";
       ctx.fillRect(-9, -12, 18, 1.5);
       ctx.restore();
 
       ctx.restore();
     }
 
+    // Xoay 3D tự nhiên quanh trục dọc (trục Y của sao) với ma trận (x, y, z) chuẩn xác
     function drawStar(cx, cy, timeSec, visP) {
       if (visP <= 0.01) return;
-      const pulse = 0.92 + 0.08 * Math.sin(timeSec * 5.2);
-      const rOut = 23 * visP * pulse;
-      const rIn = 9.8 * visP * pulse;
-      const yaw = Math.sin(timeSec * 1.8) * 0.28;
-      const scaleX = Math.max(0.35, Math.cos(yaw));
+      const pulse = 0.96 + 0.04 * Math.sin(timeSec * 4.5);
+      const radius = 25 * visP * pulse;
+      const thickZ = 5.2 * visP;
+      const yaw = treeSpinAngle * 1.1;
+      const cosY = Math.cos(yaw);
+      const sinY = Math.sin(yaw);
 
-      const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, rOut * 2.6);
-      grad.addColorStop(0, rgba("235, 250, 255", 0.78 * visP));
-      grad.addColorStop(0.5, rgba("145, 212, 255", 0.28 * visP));
-      grad.addColorStop(1, "rgba(150, 210, 255, 0)");
+      const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, radius * 2.8);
+      grad.addColorStop(0, rgba("255, 222, 102", 0.62 * visP));
+      grad.addColorStop(0.55, rgba("255, 180, 56", 0.18 * visP));
+      grad.addColorStop(1, "rgba(255, 180, 56, 0)");
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(cx, cy, rOut * 2.6, 0, Math.PI * 2);
+      ctx.arc(cx, cy, radius * 2.8, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(scaleX, 1);
-      ctx.rotate(Math.sin(timeSec * 1.4) * 0.08);
-      ctx.beginPath();
-      for (let i = 0; i < 10; i++) {
-        const ang = -Math.PI / 2 + (i * Math.PI) / 5;
-        const rad = i % 2 === 0 ? rOut : rIn;
-        const px = Math.cos(ang) * rad;
-        const py = Math.sin(ang) * rad;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+      function rot3D(lx, ly, lzLocal) {
+        const x0 = lx * radius;
+        const y0 = ly * radius;
+        const z0 = lzLocal * thickZ;
+        const rx = x0 * cosY + z0 * sinY;
+        const rz = -x0 * sinY + z0 * cosY;
+        const persp = 460 / Math.max(220, 460 + rz);
+        return {
+          x: cx + rx * persp,
+          y: cy + y0 * persp,
+          z: rz,
+        };
       }
+
+      const frontPts = starVerticesBase.map((v) => rot3D(v.x, v.y, 1));
+      const backPts = starVerticesBase.map((v) => rot3D(v.x, v.y, -1));
+
+      ctx.save();
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      // Vẽ cạnh nối giữa mặt trước và mặt sau cho 10 đỉnh để tạo khối liên tục không rời rạc
+      for (let i = 0; i < 10; i++) {
+        const next = (i + 1) % 10;
+        const f1 = frontPts[i], f2 = frontPts[next];
+        const b1 = backPts[i], b2 = backPts[next];
+        const sideAvgZ = (f1.z + f2.z + b1.z + b2.z) * 0.25;
+        const shade = Math.max(0.45, Math.min(1, (sideAvgZ + thickZ) / (thickZ * 2)));
+
+        ctx.beginPath();
+        ctx.moveTo(f1.x, f1.y);
+        ctx.lineTo(f2.x, f2.y);
+        ctx.lineTo(b2.x, b2.y);
+        ctx.lineTo(b1.x, b1.y);
+        ctx.closePath();
+        ctx.fillStyle = rgba(`${Math.round(215 + 30 * shade)}, ${Math.round(145 + 50 * shade)}, 32`, 0.85 * visP);
+        ctx.fill();
+      }
+
+      const frontFacing = cosY >= 0;
+      const mainPts = frontFacing ? frontPts : backPts;
+      const altPts = frontFacing ? backPts : frontPts;
+
+      ctx.beginPath();
+      altPts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
       ctx.closePath();
-      ctx.fillStyle = rgba("225, 246, 255", 0.34 + 0.25 * Math.sin(timeSec * 4));
+      ctx.fillStyle = rgba("220, 152, 34", 0.72 * visP);
       ctx.fill();
-      ctx.strokeStyle = "#eef9ff";
-      ctx.lineWidth = 2.3;
+
+      ctx.beginPath();
+      mainPts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+      ctx.closePath();
+      const starGrad = ctx.createLinearGradient(cx, cy - radius, cx, cy + radius);
+      starGrad.addColorStop(0, rgba("255, 250, 210", 0.98 * visP));
+      starGrad.addColorStop(0.55, rgba("255, 214, 82", 0.95 * visP));
+      starGrad.addColorStop(1, rgba("245, 168, 38", 0.92 * visP));
+      ctx.fillStyle = starGrad;
+      ctx.fill();
+
+      ctx.strokeStyle = rgba("255, 246, 186", 0.95 * visP);
+      ctx.lineWidth = 1.4;
       ctx.stroke();
+
+      for (let i = 0; i < starParticles.length; i++) {
+        const sp = starParticles[i];
+        const pt = rot3D(sp.lx, sp.ly, frontFacing ? 1.05 : -1.05);
+        const tw = 0.75 + 0.25 * Math.sin(timeSec * 4.8 + sp.phase);
+        ctx.fillStyle = sp.bright
+          ? rgba("255, 252, 224", tw * visP)
+          : rgba("255, 204, 68", tw * 0.88 * visP);
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, Math.max(0.85, sp.r * 0.82), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       ctx.restore();
     }
 
@@ -1021,10 +1621,8 @@
       const baseVis = Math.min(1, (timeSec - T_SNOW_END) / 0.8);
       drawTreeAura(timeSec, baseVis);
 
-      // Xoay nhẹ toàn bộ khối cây 3D quanh trục đứng để tạo cảm giác 3D sống động
-      const rotY = Math.sin(timeSec * 0.55) * 0.24;
-      const cosR = Math.cos(rotY);
-      const sinR = Math.sin(rotY);
+      const cosR = Math.cos(treeSpinAngle);
+      const sinR = Math.sin(treeSpinAngle);
 
       const projectedList = [];
       for (let i = 0; i < coneParticles.length; i++) {
@@ -1043,7 +1641,7 @@
           z: rz,
           r: Math.max(0.7, p.baseR * proj.scale),
           colorRgb: p.colorRgb,
-          alpha: pAlpha * twinkle * depthShade * (p.isOrnament ? 0.96 : 0.84),
+          alpha: pAlpha * twinkle * depthShade * (p.isOrnament ? 0.98 : 0.85),
         });
       }
 
@@ -1060,12 +1658,11 @@
           x: proj.x,
           y: proj.y,
           z: rz,
-          r: Math.max(1.1, 2.0 * proj.scale),
-          alpha: sAlpha * glow * 0.94,
+          r: Math.max(1.15, 2.05 * proj.scale),
+          alpha: sAlpha * glow * 0.96,
         });
       }
 
-      // Sắp xếp từ xa tới gần theo trục z để hạt phía trước đè lên hạt phía sau
       projectedList.sort((a, b) => a.z - b.z);
 
       for (let i = 0; i < projectedList.length; i++) {
@@ -1073,7 +1670,7 @@
         if (item.kind === "cone") {
           ctx.fillStyle = rgba(item.colorRgb, item.alpha);
         } else {
-          ctx.fillStyle = rgba("225, 246, 255", item.alpha);
+          ctx.fillStyle = rgba("255, 236, 178", item.alpha);
         }
         ctx.beginPath();
         ctx.arc(item.x, item.y, item.r, 0, Math.PI * 2);
@@ -1205,17 +1802,16 @@
         ctx.globalAlpha = alpha;
 
         const backGrad = ctx.createRadialGradient(0, 0, 3, 0, 0, Math.max(28, measuredW * 0.62));
-        backGrad.addColorStop(0, "rgba(8, 16, 30, 0.78)");
-        backGrad.addColorStop(1, "rgba(8, 16, 30, 0)");
+        backGrad.addColorStop(0, "rgba(7, 16, 32, 0.82)");
+        backGrad.addColorStop(1, "rgba(7, 16, 32, 0)");
         ctx.fillStyle = backGrad;
         ctx.beginPath();
         ctx.ellipse(0, 0, measuredW * 0.62 + 8, lineFontSize * 0.68, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Hiệu ứng bóng 3D cho chữ tên
-        ctx.shadowColor = "rgba(165, 222, 255, 0.75)";
-        ctx.shadowBlur = 12;
-        ctx.fillStyle = "rgba(6, 13, 26, 0.92)";
+        ctx.shadowColor = "rgba(145, 224, 255, 0.82)";
+        ctx.shadowBlur = 13;
+        ctx.fillStyle = "rgba(5, 12, 24, 0.94)";
         ctx.fillText(lineStr, 2.2, 3);
 
         ctx.fillStyle = "#f9fdff";
@@ -1240,7 +1836,7 @@
         if (d.x3d > W * 0.5 + 90) d.x3d = -(W * 0.5 + 90);
 
         const proj = project3D(d.x3d, 0, d.z3d, W * 0.5, d.y, 520);
-        ctx.fillStyle = rgba("225, 244, 255", d.alpha);
+        ctx.fillStyle = rgba("228, 247, 255", d.alpha);
         ctx.beginPath();
         ctx.arc(proj.x, proj.y, Math.max(0.5, d.r * proj.scale), 0, Math.PI * 2);
         ctx.fill();
@@ -1266,6 +1862,42 @@
         fl.y = origY;
         ctx.restore();
       }
+    }
+
+    function updateAndDrawFallingIcons(dt, timeSec) {
+      if (timeSec < T_NAME_END || !fxEnabled || !iconDropEnabled) return;
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (let i = 0; i < fallingIcons.length; i++) {
+        const ic = fallingIcons[i];
+        ic.y += ic.vy * dt;
+        ic.rot += ic.vrot * dt;
+        const xRaw = ic.x + Math.sin(timeSec * ic.freq + ic.phase) * ic.sway;
+        const proj = project3D(xRaw - W * 0.5, 0, ic.z3d, W * 0.5, ic.y, 560);
+
+        if (ic.y > PHOTO_GROUND_Y + 24) {
+          fallingIcons[i] = spawnFallingIcon(null, -26 - Math.random() * 70);
+          continue;
+        }
+
+        const fadeOut = ic.y > PHOTO_GROUND_Y - 24
+          ? Math.max(0, (PHOTO_GROUND_Y + 24 - ic.y) / 48)
+          : 1;
+
+        ctx.save();
+        ctx.globalAlpha = ic.alpha * fadeOut;
+        ctx.translate(proj.x, proj.y);
+        ctx.scale(proj.scale, proj.scale);
+        ctx.rotate(ic.rot);
+        ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+        ctx.shadowBlur = 8;
+        ctx.font = `${Math.round(ic.fontSize)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+        ctx.fillText(ic.emoji, 0, 0);
+        ctx.restore();
+      }
+      ctx.restore();
     }
 
     function updateAndDrawFallingWishes(dt, timeSec) {
@@ -1294,11 +1926,11 @@
         ctx.globalAlpha = w.alpha * fadeOut;
         ctx.translate(proj.x, proj.y);
         ctx.scale(proj.scale, proj.scale);
-        ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.78)";
         ctx.shadowBlur = 9;
-        ctx.fillStyle = "rgba(6, 13, 26, 0.85)";
+        ctx.fillStyle = "rgba(5, 12, 24, 0.88)";
         ctx.fillText(w.text, 1.5, 2);
-        ctx.fillStyle = "#eef8ff";
+        ctx.fillStyle = w.color || "#f9fdff";
         ctx.fillText(w.text, 0, 0);
         ctx.restore();
       }
@@ -1315,7 +1947,8 @@
         const proj = project3D(xRaw - W * 0.5, 0, p.z3d, W * 0.5, p.y, 580);
 
         if (p.y > PHOTO_GROUND_Y + PHOTO_H * 0.65) {
-          const img = uploadedImages[p.orderIdx % uploadedImages.length] || p.img;
+          const poolLen = getTargetPhotoCount();
+          const img = uploadedImages[p.orderIdx % poolLen] || p.img;
           fallingPhotos[i] = spawnFallingPhoto(img, p.orderIdx, -95, p);
           continue;
         }
@@ -1373,6 +2006,7 @@
       updateActiveTextBoxes(timeSec);
       drawPyramidName(timeSec);
       updateAndDrawFallingWishes(dt, timeSec);
+      updateAndDrawFallingIcons(dt, timeSec);
       updateAndDrawFallingPhotos(dt, timeSec);
       updateAndDrawSnow(dt, timeSec);
       updateHud(timeSec);
@@ -1382,6 +2016,9 @@
       const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
       t += dt;
+      if (t >= T_SNOW_END) {
+        treeSpinAngle = (treeSpinAngle + dt * 0.62) % (Math.PI * 2);
+      }
       renderFrame(dt, t);
       requestAnimationFrame(loop);
     }
@@ -1399,6 +2036,57 @@
       document.getElementById("toggleFxBtn2").textContent = text;
     }
 
+    const frameModeBtn = document.getElementById("frameModeBtn");
+    const frameMenu = document.getElementById("frameMenu");
+
+    function renderFrameMenu() {
+      frameMenu.innerHTML = "";
+      FRAME_MODES.forEach((m, idx) => {
+        const opt = document.createElement("button");
+        opt.type = "button";
+        opt.className = "frame-option" + (idx === frameModeIdx ? " active" : "");
+        opt.textContent = m.label;
+        opt.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          frameModeIdx = idx;
+          frameModeBtn.textContent = `Khung: ${m.label} ▾`;
+          frameMenu.classList.remove("open");
+          renderFrameMenu();
+        });
+        frameMenu.appendChild(opt);
+      });
+    }
+    renderFrameMenu();
+
+    frameModeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      frameMenu.classList.toggle("open");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!document.getElementById("framePickerWrap").contains(e.target)) {
+        frameMenu.classList.remove("open");
+      }
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!iconDropEnabled) return;
+      const rect = canvas.getBoundingClientRect();
+      const cx = ((e.clientX - rect.left) / rect.width) * W;
+      const cy = ((e.clientY - rect.top) / rect.height) * H;
+      for (let k = 0; k < 3; k++) {
+        fallingIcons.push(
+          spawnFallingIcon(
+            cx + (k - 1) * 26 + (Math.random() - 0.5) * 14,
+            cy - 12 - k * 14
+          )
+        );
+      }
+      if (fallingIcons.length > 36) {
+        fallingIcons.splice(0, fallingIcons.length - 36);
+      }
+    });
+
     document.getElementById("createBtn").addEventListener("click", () => {
       applyName(document.getElementById("nameInput").value);
     });
@@ -1413,6 +2101,7 @@
 
     document.getElementById("replayBtn").addEventListener("click", () => {
       t = 0;
+      treeSpinAngle = 0;
       resetFallingItems();
     });
 
@@ -1423,9 +2112,14 @@
       });
     });
 
-    document.getElementById("frameModeBtn").addEventListener("click", (e) => {
-      frameModeIdx = (frameModeIdx + 1) % FRAME_MODES.length;
-      e.target.textContent = FRAME_MODES[frameModeIdx].label;
+    document.getElementById("toggleIconBtn").addEventListener("click", (e) => {
+      iconDropEnabled = !iconDropEnabled;
+      e.target.textContent = iconDropEnabled ? "Icon: Bật" : "Icon: Tắt";
+    });
+
+    document.getElementById("toggleBorderBtn").addEventListener("click", (e) => {
+      photoBorderEnabled = !photoBorderEnabled;
+      e.target.textContent = photoBorderEnabled ? "Khung: Bật" : "Khung: Tắt";
     });
 
     document.getElementById("editWishBtn").addEventListener("click", () => {
@@ -1452,7 +2146,6 @@
             uploadedImages.push(img);
             loaded++;
             if (loaded === files.length) {
-              document.getElementById("photoCountHint").textContent = `Đã thêm ${uploadedImages.length} ảnh`;
               document.getElementById("clearPhotoBtn").style.display = "inline-block";
               resetFallingItems();
             }
@@ -1466,7 +2159,6 @@
 
     document.getElementById("clearPhotoBtn").addEventListener("click", () => {
       uploadedImages.length = 0;
-      document.getElementById("photoCountHint").textContent = "Chưa thêm ảnh";
       document.getElementById("clearPhotoBtn").style.display = "none";
       resetFallingItems();
     });
@@ -1500,6 +2192,7 @@
       };
 
       t = 0;
+      treeSpinAngle = 0;
       resetFallingItems();
       btn.disabled = true;
       btn.textContent = "Đang quay...";
