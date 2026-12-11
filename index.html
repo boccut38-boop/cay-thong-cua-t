@@ -2182,43 +2182,150 @@
       resetFallingItems();
     });
 
-    document.getElementById("recordBtn").addEventListener("click", async (e) => {
-      const btn = e.target;
-      if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
-        alert("Trình duyệt này không hỗ trợ quay trực tiếp từ canvas.");
+    function pickSupportedRecorderMime() {
+      if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
+        return { mimeType: "", ext: "webm" };
+      }
+      const candidates = [
+        { mimeType: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", ext: "mp4" },
+        { mimeType: "video/mp4", ext: "mp4" },
+        { mimeType: "video/webm;codecs=vp9,opus", ext: "webm" },
+        { mimeType: "video/webm;codecs=vp9", ext: "webm" },
+        { mimeType: "video/webm;codecs=vp8", ext: "webm" },
+        { mimeType: "video/webm", ext: "webm" },
+      ];
+      for (const c of candidates) {
+        if (MediaRecorder.isTypeSupported(c.mimeType)) {
+          return c;
+        }
+      }
+      return { mimeType: "", ext: "webm" };
+    }
+
+    let activeRecorder = null;
+    let recordCountdownTimer = null;
+    let recordAutoStopTimer = null;
+
+    document.getElementById("recordBtn").addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+
+      if (activeRecorder && activeRecorder.state === "recording") {
+        activeRecorder.stop();
         return;
       }
-      const durationMs = getRecommendedRecordDurationSec() * 1000;
-      const stream = canvas.captureStream(30);
-      const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
-        ? "video/webm;codecs=vp9"
-        : "video/webm";
-      const recorder = new MediaRecorder(stream, { mimeType });
+
+      if (typeof canvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
+        alert("Trình duyệt hoặc thiết bị hiện tại không hỗ trợ quay trực tiếp từ canvas.");
+        return;
+      }
+
+      const totalSec = getRecommendedRecordDurationSec();
+      const { mimeType, ext } = pickSupportedRecorderMime();
       const chunks = [];
-      recorder.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+
+      let stream;
+      try {
+        stream = canvas.captureStream(30);
+      } catch (err) {
+        alert("Không thể mở luồng quay canvas trên trình duyệt này: " + (err && err.message ? err.message : err));
+        return;
+      }
+
+      try {
+        activeRecorder = mimeType
+          ? new MediaRecorder(stream, { mimeType })
+          : new MediaRecorder(stream);
+      } catch (err) {
+        try {
+          activeRecorder = new MediaRecorder(stream);
+        } catch (err2) {
+          alert("MediaRecorder không khởi tạo được: " + (err2 && err2.message ? err2.message : err2));
+          return;
+        }
+      }
+
+      let remainingSec = totalSec;
+
+      const cleanupTimers = () => {
+        if (recordCountdownTimer) {
+          clearInterval(recordCountdownTimer);
+          recordCountdownTimer = null;
+        }
+        if (recordAutoStopTimer) {
+          clearTimeout(recordAutoStopTimer);
+          recordAutoStopTimer = null;
+        }
       };
-      recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: "video/webm" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `cay-thong-${targetName.toLowerCase().replace(/\s+/g, "-")}.webm`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 3000);
-        btn.disabled = false;
+
+      activeRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) {
+          chunks.push(ev.data);
+        }
+      };
+
+      activeRecorder.onerror = (ev) => {
+        cleanupTimers();
+        const msg = (ev && ev.error && ev.error.message) || "Lỗi khi ghi video trên thiết bị.";
+        alert(msg);
+        activeRecorder = null;
+        btn.textContent = "⬇ Tải video";
+      };
+
+      activeRecorder.onstop = () => {
+        cleanupTimers();
+        const finalType = activeRecorder && activeRecorder.mimeType
+          ? activeRecorder.mimeType
+          : (mimeType || "video/webm");
+        const finalExt = finalType.includes("mp4") ? "mp4" : ext;
+
+        if (!chunks.length) {
+          alert("Không ghi được dữ liệu video. Hãy thử trình duyệt Chrome/Edge hoặc kiểm tra quyền trình duyệt.");
+        } else {
+          const blob = new Blob(chunks, { type: finalType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.style.display = "none";
+          a.href = url;
+          a.download = `cay-thong-${targetName.toLowerCase().replace(/\s+/g, "-")}.${finalExt}`;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          }, 4000);
+        }
+
+        activeRecorder = null;
         btn.textContent = "⬇ Tải video";
       };
 
       t = 0;
       treeSpinAngle = 0;
       resetFallingItems();
-      btn.disabled = true;
-      btn.textContent = "Đang quay...";
-      recorder.start();
-      setTimeout(() => {
-        if (recorder.state === "recording") recorder.stop();
-      }, durationMs);
+
+      try {
+        activeRecorder.start(250);
+      } catch (err) {
+        alert("Không thể bắt đầu quay video: " + (err && err.message ? err.message : err));
+        activeRecorder = null;
+        btn.textContent = "⬇ Tải video";
+        return;
+      }
+
+      btn.textContent = `⏹ Đang quay (${remainingSec}s)`;
+
+      recordCountdownTimer = setInterval(() => {
+        remainingSec = Math.max(0, remainingSec - 1);
+        if (activeRecorder && activeRecorder.state === "recording") {
+          btn.textContent = `⏹ Đang quay (${remainingSec}s)`;
+        }
+      }, 1000);
+
+      recordAutoStopTimer = setTimeout(() => {
+        if (activeRecorder && activeRecorder.state === "recording") {
+          activeRecorder.stop();
+        }
+      }, totalSec * 1000);
     });
 
     requestAnimationFrame(loop);
